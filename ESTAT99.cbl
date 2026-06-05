@@ -1,0 +1,65 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. ESTAT99.
+
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT ARQ-CONTAS ASSIGN TO UT-S-CONTASIN.
+
+       DATA DIVISION.
+       FILE SECTION.
+       FD  ARQ-CONTAS
+           RECORDING MODE IS F
+           BLOCK CONTAINS 0 RECORDS
+           RECORD CONTAINS 54 CHARACTERS
+           LABEL RECORDS ARE STANDARD
+           DATA RECORD IS REG-CONTA.
+
+       01  REG-CONTA.
+           05 NUM-CONTA    PIC 9(08).
+           05 NOME-CLIENTE PIC X(30).
+           05 AGENCIA      PIC 9(04).
+           05 TIPO-CONTA   PIC X(01).
+           05 SALDO        PIC 9(09)V99.
+
+       WORKING-STORAGE SECTION.
+       77  WS-QTD       PIC 9(05) VALUE ZERO.
+       77  WS-SALDO-TOT PIC 9(11)V99 VALUE ZERO.
+       77  WS-SALDO-ED  PIC ZZZ,ZZZ,ZZ9.99.
+       77  WS-QTD-ED    PIC ZZZZ9.
+       77  WS-TIPO      PIC X(10).
+
+       PROCEDURE DIVISION.
+
+       INICIO.
+           OPEN INPUT ARQ-CONTAS.
+           DISPLAY 'RELATORIO DE CONTAS BANCARIAS'.
+
+       LER.
+           READ ARQ-CONTAS AT END GO TO FIM.
+           ADD 1 TO WS-QTD.
+           ADD SALDO TO WS-SALDO-TOT.
+
+           IF TIPO-CONTA = 'C'
+               MOVE 'CORRENTE' TO WS-TIPO
+           ELSE
+               MOVE 'POUPANCA' TO WS-TIPO.
+
+           MOVE SALDO TO WS-SALDO-ED.
+
+           DISPLAY 'CONTA: ' NUM-CONTA.
+           DISPLAY 'CLIENTE: ' NOME-CLIENTE.
+           DISPLAY 'AGENCIA: ' AGENCIA.
+           DISPLAY 'TIPO: ' WS-TIPO.
+           DISPLAY 'SALDO: ' WS-SALDO-ED.
+           DISPLAY '------------------------------'.
+
+           GO TO LER.
+
+       FIM.
+           MOVE WS-QTD TO WS-QTD-ED.
+           MOVE WS-SALDO-TOT TO WS-SALDO-ED.
+           DISPLAY 'TOTAL DE CONTAS: ' WS-QTD-ED.
+           DISPLAY 'SALDO TOTAL: ' WS-SALDO-ED.
+           CLOSE ARQ-CONTAS.
+           STOP RUN.
